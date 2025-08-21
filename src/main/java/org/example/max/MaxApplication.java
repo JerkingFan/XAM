@@ -8,6 +8,9 @@ public class MaxApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(MaxApplication.class, args);
+
+        System.out.println("I FUCK YOUR MOTHER");
     }
 
 }
+
