@@ -1,17 +1,22 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
-
-	"xam/internal/auth"
 )
 
-type AuthHandler struct {
-	authService *auth.Service
+// AuthServicer для регистрации и входа (реализует *auth.Service, в тестах — мок).
+type AuthServicer interface {
+	Register(ctx context.Context, email, password string) error
+	Login(ctx context.Context, email, password string) (accessToken, refreshToken, userID, userEmail string, err error)
 }
 
-func NewAuthHandler(authService *auth.Service) *AuthHandler {
+type AuthHandler struct {
+	authService AuthServicer
+}
+
+func NewAuthHandler(authService AuthServicer) *AuthHandler {
 	return &AuthHandler{authService: authService}
 }
 

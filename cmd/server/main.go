@@ -16,20 +16,28 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 
 	"xam/internal/auth"
+	"xam/internal/config"
 	"xam/internal/handler"
 	authmw "xam/internal/middleware"
+	"xam/internal/redis"
 	"xam/internal/supabase"
 	"xam/internal/websocket"
 )
 
 func main() {
-	// 1. Загружаем .env из корня проекта (ищет вверх по дереву каталогов)
-	supabase.LoadEnv()
+	// 1. Конфиг: .env из корня проекта, порт и опциональный Redis
+	config.LoadEnv()
+	cfg := config.Env()
+	port := cfg.Port
 
-	// 2. Порт сервера
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
+	// 2. Redis (опционально: если REDIS_URL не задан — работаем без Redis)
+	ctx := context.Background()
+	rd, err := redis.New(ctx, cfg.RedisURL)
+	if err != nil {
+		log.Fatalf("Redis: %v (убери REDIS_URL из .env или подними Redis)", err)
+	}
+	if rd != nil {
+		defer rd.Close()
 	}
 
 	// 3. Клиенты Supabase: anon — для Auth; service_role — для БД (обходит RLS)
