@@ -4,13 +4,16 @@ import (
 	"context"
 	"net/http"
 	"strings"
-
-	"xam/internal/auth"
 )
 
 type contextKey string
 
 const UserIDKey contextKey = "user_id"
+
+// TokenValidator проверяет токен и возвращает user_id (для тестов и продакшена).
+type TokenValidator interface {
+	ValidateToken(ctx context.Context, accessToken string) (userID string, err error)
+}
 
 // UserID извлекает user_id из контекста (после RequireAuth).
 func UserID(ctx context.Context) string {
@@ -23,7 +26,7 @@ func UserID(ctx context.Context) string {
 }
 
 // RequireAuth возвращает middleware, которое проверяет Bearer-токен и кладёт user_id в контекст.
-func RequireAuth(authService *auth.Service) func(http.Handler) http.Handler {
+func RequireAuth(v TokenValidator) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			header := r.Header.Get("Authorization")
@@ -37,7 +40,7 @@ func RequireAuth(authService *auth.Service) func(http.Handler) http.Handler {
 				return
 			}
 			token := strings.TrimSpace(header[len(prefix):])
-			userID, err := authService.ValidateToken(r.Context(), token)
+			userID, err := v.ValidateToken(r.Context(), token)
 			if err != nil {
 				http.Error(w, "invalid token", http.StatusUnauthorized)
 				return
