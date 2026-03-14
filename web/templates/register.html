@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация — XAM Messenger</title>
+  <link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body>
+  <nav class="nav-links">
+    <a href="index.html">Главная</a>
+    <a href="login.html">Вход</a>
+    <a href="register.html">Регистрация</a>
+    <a href="chats.html">Чаты</a>
+  </nav>
+
+  <div class="page-register">
+    <div class="register-card">
+      <h1>Регистрация</h1>
+      <p class="subtitle">Создайте аккаунт для использования мессенджера</p>
+
+      <form id="register-form" action="#" method="post">
+        <div class="form-group">
+          <label for="name">Имя</label>
+          <input type="text" id="name" name="name" placeholder="Как к вам обращаться?" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="example@mail.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="password">Пароль</label>
+          <input type="password" id="password" name="password" placeholder="Не менее 8 символов" autocomplete="new-password">
+        </div>
+        <div class="form-group">
+          <label for="password2">Повторите пароль</label>
+          <input type="password" id="password2" name="password2" placeholder="Повторите пароль" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn">Зарегистрироваться</button>
+      </form>
+
+      <p class="footer-links">
+        Уже есть аккаунт? <a href="login.html">Войти</a> · <a href="chats.html">Перейти к чатам</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="../static/js/app.js"></script>
+  <script>
+    document.getElementById('register-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      var form = e.target;
+      var email = form.email.value.trim();
+      var password = form.password.value;
+      var password2 = form.password2.value;
+
+      if (password !== password2) {
+        alert('Пароли не совпадают');
+        return;
+      }
+      if (password.length < 6) {
+        alert('Пароль не менее 6 символов');
+        return;
+      }
+
+      var btn = form.querySelector('button[type=submit]');
+      btn.disabled = true;
+      try {
+        var res = await fetch('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: password })
+        });
+        var text = await res.text();
+        if (res.ok) {
+          alert('Регистрация прошла. Можете войти.');
+          window.location.href = 'login.html';
+        } else {
+          alert(text || 'Ошибка регистрации');
+        }
+      } catch (err) {
+        alert('Ошибка сети: ' + err.message);
+      }
+      btn.disabled = false;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход — XAM Messenger</title>
+  <link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body>
+  <nav class="nav-links">
+    <a href="index.html">Главная</a>
+    <a href="login.html">Вход</a>
+    <a href="register.html">Регистрация</a>
+    <a href="chats.html">Чаты</a>
+  </nav>
+
+  <div class="page-register">
+    <div class="register-card">
+      <h1>Вход</h1>
+      <p class="subtitle">Войдите в свой аккаунт</p>
+
+      <form id="login-form" action="#" method="post">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="example@mail.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="password">Пароль</label>
+          <input type="password" id="password" name="password" placeholder="Пароль" autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn">Войти</button>
+      </form>
+
+      <p class="footer-links">
+        Нет аккаунта? <a href="register.html">Регистрация</a> · <a href="chats.html">Перейти к чатам</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="../static/js/app.js"></script>
+  <script>
+    function getApiUrl(path) { return (window.location.origin || '') + path; }
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      var form = e.target;
+      var email = form.email.value.trim();
+      var password = form.password.value;
+
+      var btn = form.querySelector('button[type=submit]');
+      btn.disabled = true;
+      try {
+        var res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: password })
+        });
+        var body = await res.text();
+        var data = null;
+        try { data = JSON.parse(body); } catch (_) {}
+        if (res.ok && data && data.access_token) {
+          localStorage.setItem('access_token', data.access_token);
+          if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
+          if (data.user_id) localStorage.setItem('user_id', data.user_id);
+          if (data.email) localStorage.setItem('user_email', data.email);
+          // Синхронизируем профиль в поиске (чтобы тебя могли найти)
+          if (data.email) {
+            await fetch(getApiUrl('/users/me'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + data.access_token },
+              body: JSON.stringify({ email: data.email, display_name: data.email.split('@')[0] })
+            });
+          }
+          window.location.href = 'chats.html';
+        } else {
+          alert((data && data.message) || body || 'Неверный email или пароль');
+        }
+      } catch (err) {
+        alert('Ошибка сети: ' + err.message);
+      }
+      btn.disabled = false;
+    });
+  </script>
+</body>
+</html>

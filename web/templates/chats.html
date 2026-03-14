@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Чаты — XAM Messenger</title>
+  <link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body>
+  <nav class="nav-links">
+    <a href="index.html">Главная</a>
+    <a href="login.html">Вход</a>
+    <a href="register.html">Регистрация</a>
+    <a href="chats.html">Чаты</a>
+    <span class="nav-user"></span>
+  </nav>
+
+  <div class="page-chats">
+    <div class="chats-layout">
+      <aside class="chats-sidebar">
+        <div class="sidebar-header">
+          <span>Чаты</span>
+          <button type="button" class="btn-new-chat" title="Новый чат">+</button>
+        </div>
+        <div class="search-wrap">
+          <input type="text" class="search-input" placeholder="Поиск чатов..." id="search-chats">
+        </div>
+        <div class="chats-list" id="chats-list">
+          <div class="chats-loading" id="chats-loading">Загрузка...</div>
+          <div class="chats-empty" id="chats-empty" style="display:none;">Нет чатов. Создайте новый или найдите человека ниже.</div>
+        </div>
+        <div class="sidebar-section people-section">
+          <div class="sidebar-section-title">Найти человека</div>
+          <input type="text" class="search-input search-users-input" placeholder="Имя или email (пусто = все)" id="search-users">
+          <button type="button" class="btn-sync-profile" id="btn-sync-profile">Добавить себя в поиск</button>
+          <div class="users-search-results" id="users-search-results"></div>
+        </div>
+      </aside>
+
+      <main class="chat-main" id="chat-main">
+        <div class="chat-placeholder" id="chat-placeholder">
+          <p>Выберите чат или создайте новый</p>
+        </div>
+        <div class="chat-active" id="chat-active" style="display:none;">
+          <header class="chat-header" id="chat-header"></header>
+          <div class="messages-area" id="messages-area"></div>
+          <div class="message-input-wrap">
+            <div class="message-input-row">
+              <textarea id="message-input" placeholder="Сообщение..." rows="1"></textarea>
+              <button type="button" class="btn btn-send" id="btn-send" title="Отправить">→</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Модальное окно: новый чат -->
+  <div class="modal-overlay" id="modal-new-chat" style="display:none;">
+    <div class="modal-card">
+      <h3>Новый чат</h3>
+      <input type="text" id="new-chat-name" placeholder="Название чата" class="form-input">
+      <p class="modal-hint">Групповой чат: укажите участников позже в настройках.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modal-cancel">Отмена</button>
+        <button type="button" class="btn" id="modal-create">Создать</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../static/js/app.js"></script>
+  <script src="../static/js/chats.js"></script>
+</body>
+</html>
