@@ -39,6 +39,7 @@
 
   <script src="../static/js/app.js"></script>
   <script>
+    function getApiUrl(path) { return (window.location.origin || '') + path; }
     document.getElementById('login-form').addEventListener('submit', async function(e) {
       e.preventDefault();
       var form = e.target;
@@ -60,6 +61,15 @@
           localStorage.setItem('access_token', data.access_token);
           if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
           if (data.user_id) localStorage.setItem('user_id', data.user_id);
+          if (data.email) localStorage.setItem('user_email', data.email);
+          // Синхронизируем профиль в поиске (чтобы тебя могли найти)
+          if (data.email) {
+            await fetch(getApiUrl('/users/me'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + data.access_token },
+              body: JSON.stringify({ email: data.email, display_name: data.email.split('@')[0] })
+            });
+          }
           window.location.href = 'chats.html';
         } else {
           alert((data && data.message) || body || 'Неверный email или пароль');

@@ -17,7 +17,9 @@ import (
 
 	"xam/internal/auth"
 	"xam/internal/handler"
+	authmw "xam/internal/middleware"
 	"xam/internal/supabase"
+	"xam/internal/websocket"
 )
 
 func main() {
@@ -30,18 +32,32 @@ func main() {
 		port = "8080"
 	}
 
-	// 3. Клиент Supabase (читает SUPABASE_URL и SUPABASE_ANON_KEY из .env)
+	// 3. Клиенты Supabase: anon — для Auth; service_role — для БД (обходит RLS)
 	sb, err := supabase.NewClient()
 	if err != nil {
 		log.Fatalf("Failed to create Supabase client: %v", err)
 	}
+	sbAdmin, err := supabase.NewAdminClient()
+	if err != nil {
+		log.Fatalf("Failed to create Supabase admin client (need SUPABASE_SERVICE_KEY): %v", err)
+	}
 
-	// 4. Сервис аутентификации и HTTP-обработчики
+	// 4. Сервис аутентификации, WebSocket Hub и HTTP-обработчики
 	authService := auth.NewService(sb)
 	authHandler := handler.NewAuthHandler(authService)
+	chatHandler := handler.NewChatHandler(sbAdmin)
+	messageHandler := handler.NewMessageHandler(sbAdmin)
+	userHandler := handler.NewUserHandler(sbAdmin)
+	validateToken := func(token string) (string, error) {
+		return authService.ValidateToken(context.Background(), token)
+	}
+	wsHub := websocket.NewHub(validateToken, sbAdmin)
+	go wsHub.Run()
+	authMW := authmw.RequireAuth(authService)
 
 	// 5. Роутер
 	r := chi.NewRouter()
+	r.Use(authmw.CORS)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(30 * time.Second))
@@ -65,6 +81,22 @@ func main() {
 	// API аутентификации
 	r.Post("/auth/register", authHandler.Register)
 	r.Post("/auth/login", authHandler.Login)
+	r.Get("/ws", wsHub.ServeWS)
+
+	// API чатов и сообщений (требуют Authorization: Bearer <token>)
+	r.Route("/chats", func(r chi.Router) {
+		r.Use(authMW)
+		r.Get("/", chatHandler.ListChats)
+		r.Post("/", chatHandler.CreateChat)
+		r.Get("/{chatID}/messages", messageHandler.GetMessages)
+	})
+	r.Route("/users", func(r chi.Router) {
+		r.Use(authMW)
+		r.Get("/me", userHandler.GetMe)
+		r.Get("/search", userHandler.SearchUsers)
+		r.Post("/me", userHandler.UpsertMe)
+		r.Put("/me", userHandler.UpsertMe)
+	})
 
 	// 6. Создаём HTTP-сервер
 	server := &http.Server{

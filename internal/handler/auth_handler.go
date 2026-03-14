@@ -49,9 +49,8 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	accessToken, refreshToken, userID, err := h.authService.Login(r.Context(), req.Email, req.Password)
+	accessToken, refreshToken, userID, userEmail, err := h.authService.Login(r.Context(), req.Email, req.Password)
 	if err != nil {
-		// Передаём текст ошибки от Supabase (например "Email not confirmed", "Invalid login credentials")
 		http.Error(w, err.Error(), http.StatusUnauthorized)
 		return
 	}
@@ -61,5 +60,6 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		"access_token":  accessToken,
 		"refresh_token": refreshToken,
 		"user_id":       userID,
+		"email":         userEmail,
 	})
 }

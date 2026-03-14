@@ -46,22 +46,22 @@ func (s *Service) Register(ctx context.Context, email, password string) error {
 	return nil
 }
 
-// Login выполняет вход через Supabase и возвращает сессию (access token, refresh token, ID пользователя).
+// Login выполняет вход через Supabase и возвращает сессию (access token, refresh token, ID пользователя, email).
 // Токены потом передают в заголовке Authorization: Bearer <access_token>.
-func (s *Service) Login(ctx context.Context, email, password string) (accessToken, refreshToken, userID string, err error) {
+func (s *Service) Login(ctx context.Context, email, password string) (accessToken, refreshToken, userID, userEmail string, err error) {
 	if err := validateEmail(email); err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	if password == "" {
-		return "", "", "", errors.New("password is required")
+		return "", "", "", "", errors.New("password is required")
 	}
 
 	session, err := s.client.SignInWithEmailPassword(strings.TrimSpace(email), password)
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 
-	return session.AccessToken, session.RefreshToken, session.User.ID.String(), nil
+	return session.AccessToken, session.RefreshToken, session.User.ID.String(), session.User.Email, nil
 }
 
 // ValidateToken проверяет access token и возвращает ID пользователя.
