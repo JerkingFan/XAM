@@ -1,0 +1,14 @@
+﻿# Секреты — не коммитить
+.env
+.env.local
+.env.*.local
+
+# Go
+/bin/
+*.exe
+vendor/
+
+# IDE, OS
+.idea/
+.vscode/
+.DS_Store

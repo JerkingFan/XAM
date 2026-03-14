@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Чаты — XAM Messenger</title>
+  <link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body>
+  <nav class="nav-links">
+    <a href="index.html">Главная</a>
+    <a href="login.html">Вход</a>
+    <a href="register.html">Регистрация</a>
+    <a href="chats.html">Чаты</a>
+  </nav>
+
+  <div class="page-chats">
+    <div class="chats-layout">
+      <!-- Список чатов -->
+      <aside class="chats-sidebar">
+        <div class="sidebar-header">Чаты</div>
+        <div class="chats-list">
+          <div class="chat-item active">
+            <div class="chat-avatar">А</div>
+            <div class="chat-info">
+              <div class="chat-name">Алексей</div>
+              <div class="chat-preview">Привет, как дела?</div>
+            </div>
+            <div class="chat-meta">12:30</div>
+          </div>
+          <div class="chat-item">
+            <div class="chat-avatar">М</div>
+            <div class="chat-info">
+              <div class="chat-name">Мария</div>
+              <div class="chat-preview">Отправлю файл вечером</div>
+            </div>
+            <div class="chat-meta">Вчера</div>
+          </div>
+          <div class="chat-item">
+            <div class="chat-avatar">К</div>
+            <div class="chat-info">
+              <div class="chat-name">Команда проекта</div>
+              <div class="chat-preview">Иван: Готово к ревью</div>
+            </div>
+            <div class="chat-meta">Пн</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Область сообщений -->
+      <main class="chat-main">
+        <header class="chat-header">Алексей</header>
+        <div class="messages-area">
+          <div class="message incoming">
+            Привет! Как дела?
+            <div class="message-time">10:15</div>
+          </div>
+          <div class="message outgoing">
+            Привет! Всё отлично, работаю над мессенджером.
+            <div class="message-time">10:17</div>
+          </div>
+          <div class="message incoming">
+            Круто, когда покажешь?
+            <div class="message-time">12:30</div>
+          </div>
+        </div>
+        <div class="message-input-wrap">
+          <div class="message-input-row">
+            <textarea placeholder="Сообщение..." rows="1"></textarea>
+            <button type="button" class="btn btn-send" title="Отправить">→</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../static/js/app.js"></script>
+  <script>
+    document.querySelector('.btn-send').addEventListener('click', function() {
+      var textarea = document.querySelector('.message-input-row textarea');
+      var text = (textarea.value || '').trim();
+      if (!text) return;
+      // TODO: отправка через API
+      var area = document.querySelector('.messages-area');
+      var msg = document.createElement('div');
+      msg.className = 'message outgoing';
+      msg.innerHTML = text + '<div class="message-time">' + new Date().toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }) + '</div>';
+      area.appendChild(msg);
+      area.scrollTop = area.scrollHeight;
+      textarea.value = '';
+    });
+  </script>
+</body>
+</html>
